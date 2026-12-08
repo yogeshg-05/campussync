@@ -1,5 +1,5 @@
 # CampusSync — Campus Event & Resource Conflict Optimizer
-
+**Live Application:** https://campussync-2jx3.onrender.com
 **CampusSync** is a production-grade full-stack scheduling and resource optimization platform built for the **"Build Smarter Ecosystems" (Campus Environment)** challenge. It eliminates double-bookings, exam-week collisions, hardware mismatches, audience cannibalization, and club budget overruns using an **O(1) Map/Set Constraint Satisfaction Problem (CSP) engine**, an explainable attendance forecast model, ranked alternative slot recovery, and automated multi-department approval routing.
 
 ---
