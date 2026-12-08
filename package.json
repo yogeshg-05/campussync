@@ -1,0 +1,30 @@
+{
+  "name": "campussync",
+  "version": "1.0.0",
+  "description": "CampusSync — Campus Event & Resource Conflict Optimizer with O(1) CSP scheduling, attendance prediction, and automated approval routing.",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "campus",
+    "scheduler",
+    "csp",
+    "conflict-resolution",
+    "express",
+    "wcag",
+    "cloud-run"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "compression": "^1.7.5",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0"
+  }
+}

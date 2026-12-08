@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CampusSync — Real-time campus event scheduling, O(1) CSP conflict resolution, attendance prediction, and automated approval workflows.">
+  <title>CampusSync — Campus Event &amp; Resource Conflict Optimizer</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">CS</div>
+        <div>
+          <h1 class="brand-title">CampusSync</h1>
+          <p class="brand-subtitle">Event &amp; Resource Conflict Optimizer</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span class="status-pill" id="engine-status-pill">
+          <span class="status-dot" aria-hidden="true"></span>
+          CSP Engine Active
+        </span>
+        <button type="button" class="btn btn-secondary" id="export-csv-btn">
+          Export CSV
+        </button>
+        <button type="button" class="btn btn-ghost" id="reset-demo-btn">
+          Reset Seed Data
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tab-nav" aria-label="CampusSync workspace views">
+    <div class="container">
+      <div class="tablist" role="tablist" aria-label="Workspace panels">
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          id="tab-optimizer"
+          aria-selected="true"
+          aria-controls="panel-optimizer"
+          tabindex="0"
+        >
+          Optimizer &amp; Proposal
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          id="tab-schedule"
+          aria-selected="false"
+          aria-controls="panel-schedule"
+          tabindex="-1"
+        >
+          Campus Matrix &amp; Events
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          id="tab-resources"
+          aria-selected="false"
+          aria-controls="panel-resources"
+          tabindex="-1"
+        >
+          Budgets, Venues &amp; Blackouts
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main-content" class="container main-content" tabindex="-1">
+    <section class="kpi-grid" aria-label="Campus schedule metrics">
+      <article class="kpi-card">
+        <p class="kpi-label">Conflict-Free Rate</p>
+        <p class="kpi-value" id="kpi-conflict-rate">--%</p>
+        <p class="kpi-meta" id="kpi-conflict-detail">Checking CSP invariants</p>
+      </article>
+      <article class="kpi-card">
+        <p class="kpi-label">Scheduled Events</p>
+        <p class="kpi-value" id="kpi-total-events">--</p>
+        <p class="kpi-meta">Active semester calendar</p>
+      </article>
+      <article class="kpi-card">
+        <p class="kpi-label">Projected Attendance</p>
+        <p class="kpi-value" id="kpi-total-attendance">--</p>
+        <p class="kpi-meta">Across all campus cohorts</p>
+      </article>
+      <article class="kpi-card">
+        <p class="kpi-label">Avg Venue Utilization</p>
+        <p class="kpi-value" id="kpi-utilization">--%</p>
+        <p class="kpi-meta">Space allocation efficiency</p>
+      </article>
+    </section>
+
+    <section
+      id="panel-optimizer"
+      class="tab-panel"
+      role="tabpanel"
+      aria-labelledby="tab-optimizer"
+    >
+      <div class="optimizer-grid">
+        <section class="card" aria-labelledby="form-heading">
+          <div class="card-header">
+            <div>
+              <h2 id="form-heading" class="card-title">Propose &amp; Optimize Event</h2>
+              <p class="card-desc">Evaluate hard constraints, turnout forecasts, and approval routing before booking.</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="load-conflict-demo-btn">
+              Load Conflict Demo
+            </button>
+          </div>
+
+          <form id="event-form" class="event-form" novalidate>
+            <div class="form-row">
+              <div class="form-group full-width">
+                <label for="event-title">Event Title <span class="required-mark" aria-hidden="true">*</span></label>
+                <input
+                  id="event-title"
+                  name="title"
+                  type="text"
+                  required
+                  minlength="3"
+                  maxlength="120"
+                  placeholder="e.g., Campus Clean Energy Hackathon"
+                  aria-describedby="title-hint"
+                >
+                <span id="title-hint" class="field-hint">3 to 120 characters; HTML tags are automatically stripped.</span>
+              </div>
+            </div>
+
+            <div class="form-row two-col">
+              <div class="form-group">
+                <label for="event-club">Organizing Club <span class="required-mark" aria-hidden="true">*</span></label>
+                <select id="event-club" name="clubId" required></select>
+              </div>
+              <div class="form-group">
+                <label for="event-category">Category <span class="required-mark" aria-hidden="true">*</span></label>
+                <select id="event-category" name="category" required></select>
+              </div>
+            </div>
+
+            <div class="form-row two-col">
+              <div class="form-group">
+                <label for="event-date">Event Date <span class="required-mark" aria-hidden="true">*</span></label>
+                <input id="event-date" name="date" type="date" required value="2026-12-09">
+              </div>
+              <div class="form-group">
+                <label for="event-slot">Time Block <span class="required-mark" aria-hidden="true">*</span></label>
+                <select id="event-slot" name="timeSlotId" required></select>
+              </div>
+            </div>
+
+            <div class="form-row two-col">
+              <div class="form-group">
+                <label for="event-venue">Requested Venue <span class="required-mark" aria-hidden="true">*</span></label>
+                <select id="event-venue" name="venueId" required></select>
+              </div>
+              <div class="form-group">
+                <label for="event-audience">Target Audience <span class="required-mark" aria-hidden="true">*</span></label>
+                <select id="event-audience" name="audiencePool" required></select>
+              </div>
+            </div>
+
+            <div class="form-row two-col">
+              <div class="form-group">
+                <label for="event-attendance">Expected Attendance <span class="required-mark" aria-hidden="true">*</span></label>
+                <input
+                  id="event-attendance"
+                  name="expectedAttendance"
+                  type="number"
+                  min="1"
+                  max="5000"
+                  required
+                  value="110"
+                >
+              </div>
+              <div class="form-group">
+                <label for="event-budget">Estimated Budget (₹) <span class="required-mark" aria-hidden="true">*</span></label>
+                <input
+                  id="event-budget"
+                  name="estimatedBudget"
+                  type="number"
+                  min="0"
+                  max="500000"
+                  step="500"
+                  required
+                  value="9500"
+                >
+              </div>
+            </div>
+
+            <fieldset class="fieldset">
+              <legend>Required AV &amp; Room Equipment</legend>
+              <div id="equipment-checkboxes" class="checkbox-grid"></div>
+            </fieldset>
+
+            <fieldset class="fieldset">
+              <legend>Accessibility &amp; Logistics</legend>
+              <div class="checkbox-grid">
+                <label class="checkbox-item" for="event-accessible">
+                  <input id="event-accessible" name="requiresAccessibleVenue" type="checkbox" checked>
+                  <span>ADA Accessible Venue Required</span>
+                </label>
+                <label class="checkbox-item" for="event-refreshments">
+                  <input id="event-refreshments" name="hasRefreshments" type="checkbox" checked>
+                  <span>Refreshments / Catering Provided</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="form-group">
+              <label for="event-notes">Logistics Notes (Optional)</label>
+              <textarea
+                id="event-notes"
+                name="notes"
+                rows="2"
+                maxlength="300"
+                placeholder="Setup time, guest speakers, or special accommodations"
+              ></textarea>
+            </div>
+
+            <div id="form-error-box" class="alert alert-error" role="alert" hidden></div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" id="analyze-btn">
+                Analyze &amp; Predict
+              </button>
+              <button type="submit" class="btn btn-primary" id="schedule-btn">
+                Schedule Event
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card inspector-card" aria-labelledby="inspector-heading" aria-live="polite">
+          <div class="card-header">
+            <div>
+              <h2 id="inspector-heading" class="card-title">CSP Conflict &amp; AI Inspector</h2>
+              <p class="card-desc">Real-time constraint validation, turnout forecasting, and smart slot recovery.</p>
+            </div>
+          </div>
+
+          <div id="inspector-output" class="inspector-output">
+            <div class="empty-state">
+              <p class="empty-title">Ready to analyze your proposal</p>
+              <p class="empty-text">Enter event details and click <strong>Analyze &amp; Predict</strong> or <strong>Load Conflict Demo</strong> to inspect CSP constraints, attendance bounds, and approval routing.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section
+      id="panel-schedule"
+      class="tab-panel"
+      role="tabpanel"
+      aria-labelledby="tab-schedule"
+      hidden
+    >
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Daily Venue &times; Time Slot Matrix</h2>
+            <p class="card-desc">Visual occupancy across campus venues to spot open capacity at a glance.</p>
+          </div>
+          <div class="filter-inline">
+            <label for="matrix-date-filter">Matrix Date</label>
+            <input id="matrix-date-filter" type="date" value="2026-12-09">
+          </div>
+        </div>
+        <div id="matrix-blackout-notice" class="matrix-notice" hidden></div>
+        <div class="table-scroll">
+          <table class="matrix-table" aria-label="Venue occupancy by time slot">
+            <thead id="matrix-thead"></thead>
+            <tbody id="matrix-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card mt-lg">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Scheduled Campus Events</h2>
+            <p class="card-desc">Filter by venue or organization, or remove an event to free its resource lock.</p>
+          </div>
+          <div class="filter-bar">
+            <div class="filter-field">
+              <label for="filter-venue">Venue</label>
+              <select id="filter-venue">
+                <option value="">All Venues</option>
+              </select>
+            </div>
+            <div class="filter-field">
+              <label for="filter-club">Club</label>
+              <select id="filter-club">
+                <option value="">All Clubs</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="events-table" aria-label="Scheduled campus events list">
+            <thead>
+              <tr>
+                <th scope="col">Event</th>
+                <th scope="col">Date &amp; Block</th>
+                <th scope="col">Venue</th>
+                <th scope="col">Club</th>
+                <th scope="col">Attendance</th>
+                <th scope="col">Budget (₹)</th>
+                <th scope="col">Status</th>
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+            <tbody id="events-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section
+      id="panel-resources"
+      class="tab-panel"
+      role="tabpanel"
+      aria-labelledby="tab-resources"
+      hidden
+    >
+      <div class="resources-grid">
+        <section class="card" aria-labelledby="budgets-heading">
+          <div class="card-header">
+            <div>
+              <h2 id="budgets-heading" class="card-title">Club Term Budget Caps</h2>
+              <p class="card-desc">Enforced O(1) spending cap of ₹50,000 per organization per term.</p>
+            </div>
+          </div>
+          <div id="club-budgets-list" class="budget-list"></div>
+        </section>
+
+        <section class="card" aria-labelledby="blackouts-heading">
+          <div class="card-header">
+            <div>
+              <h2 id="blackouts-heading" class="card-title">Academic Exam Blackout Calendar</h2>
+              <p class="card-desc">Hard blocks prevent scheduling during finals; soft blocks flag reading days.</p>
+            </div>
+          </div>
+          <ul id="blackouts-list" class="blackout-list"></ul>
+        </section>
+      </div>
+
+      <section class="card mt-lg" aria-labelledby="venues-heading">
+        <div class="card-header">
+          <div>
+            <h2 id="venues-heading" class="card-title">Campus Venue Inventory &amp; Capabilities</h2>
+            <p class="card-desc">Capacities, acoustic ratings, accessibility, and installed AV hardware.</p>
+          </div>
+        </div>
+        <div id="venues-grid" class="venues-grid"></div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>CampusSync &middot; Build Smarter Ecosystems (Campus Environment)</p>
+      <p>WCAG 2.1 AA Accessible &middot; O(1) CSP Engine &middot; Cloud Run Ready</p>
+    </div>
+  </footer>
+
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
